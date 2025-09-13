@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DJ Simulator CDJ Pro</title>
+<style>
+body { font-family: Arial, sans-serif; background: radial-gradient(circle at center, #111, #000); color: white; text-align: center; padding: 20px; }
+h1 { margin-bottom: 20px; }
+.dj-console { display: flex; justify-content: space-around; flex-wrap: wrap; }
+.deck { width: 40%; min-width: 300px; padding: 20px; border-radius: 20px; background: #1c1c1c; box-shadow: 0 0 20px #ff5500; margin: 15px; }
+.jogwheel { width: 200px; height: 200px; border-radius: 50%; border: 6px solid #ff5500; margin: 20px auto; background: radial-gradient(circle, #333, #111); cursor: grab; user-select: none; position: relative; }
+.jogwheel:active { cursor: grabbing; }
+.jogwheel::after { content: ""; width: 20px; height: 20px; background: red; border-radius: 50%; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); }
+.controls { margin: 10px 0; }
+.btn { background: #222; color: #fff; border: 2px solid #ff5500; padding: 10px 20px; margin: 5px; font-size: 14px; cursor: pointer; border-radius: 10px; transition: 0.2s; display: inline-block; }
+.btn:hover { background: #ff5500; }
+.btn.play { background: green; }
+.btn.pause { background: red; }
+input[type="range"] { width: 200px; margin: 10px; }
+canvas { width: 100%; height: 80px; background: black; border-radius: 10px; margin-top: 15px; }
+.crossfader { margin-top: 40px; }
+#crossfader { width: 60%; }
+.playlist { text-align: left; margin-top: 10px; max-height: 150px; overflow-y: auto; border: 1px solid #ff5500; padding: 5px; border-radius: 10px; }
+.playlist li { cursor: pointer; padding: 5px; display: flex; justify-content: space-between; border-bottom: 1px solid #333; }
+.playlist li:hover { background: #ff5500; color: black; }
+.genre-label { font-size: 12px; color: #aaa; margin-left: 10px; }
+#startBtn { font-size: 18px; padding: 15px 30px; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+<h1>🎚️ DJ Simulator CDJ Pro</h1>
+
+<button id="startBtn" class="btn">▶ Começar</button>
+
+<div class="dj-console" id="djConsole" style="display:none;">
+
+<!-- Deck A -->
+<div class="deck">
+<h2>Deck A</h2>
+<div class="jogwheel" id="jogA"></div>
+<audio id="trackA" controls></audio>
+<canvas id="visualA"></canvas>
+<ul class="playlist" id="playlistA"></ul>
+<div class="controls">
+<button class="btn play" onclick="deckA.audio.play()">▶ Play</button>
+<button class="btn pause" onclick="deckA.audio.pause()">⏸ Pause</button>
+<button class="btn" onclick="toggleEcho('A')">Echo</button>
+<button class="btn" onclick="toggleFilter('A')">Filter</button>
+</div>
+<div class="controls">
+<button class="btn" onclick="prevTrack('A')">⏮️ Anterior</button>
+<button class="btn" onclick="nextTrack('A')">⏭️ Próxima</button>
+<button class="btn" onclick="toggleLoop('A')">🔁 Loop</button>
+<button class="btn" onclick="toggleShuffle('A')">🔀 Shuffle</button>
+<button class="btn" onclick="toggleSync()">🔗 Sync</button>
+</div>
+<label>Volume</label><br>
+<input type="range" min="0" max="1" step="0.01" value="1" id="volA"><br>
+<label>Velocidade</label><br>
+<input type="range" min="0.5" max="2" step="0.1" value="1" id="speedA"><br>
+<div class="controls">
+<button class="btn" onclick="loadGenre(deckA,'Eletrônico')">🎵 Eletrônico</button>
+<button class="btn" onclick="loadGenre(deckA,'Hip-Hop')">🎵 Hip-Hop</button>
+<button class="btn" onclick="loadGenre(deckA,'Rock')">🎵 Rock</button>
+<button class="btn" onclick="loadGenre(deckA,'Chill')">🎵 Chill</button>
+<button class="btn" onclick="loadGenre(deckA,'Pagode')">🎵 Pagode</button>
+<button class="btn" onclick="loadGenre(deckA,'Sertanejo')">🎵 Sertanejo</button>
+</div>
+</div>
+
+<!-- Deck B -->
+<div class="deck">
+<h2>Deck B</h2>
+<div class="jogwheel" id="jogB"></div>
+<audio id="trackB" controls></audio>
+<canvas id="visualB"></canvas>
+<ul class="playlist" id="playlistB"></ul>
+<div class="controls">
+<button class="btn play" onclick="deckB.audio.play()">▶ Play</button>
+<button class="btn pause" onclick="deckB.audio.pause()">⏸ Pause</button>
+<button class="btn" onclick="toggleEcho('B')">Echo</button>
+<button class="btn" onclick="toggleFilter('B')">Filter</button>
+</div>
+<div class="controls">
+<button class="btn" onclick="prevTrack('B')">⏮️ Anterior</button>
+<button class="btn" onclick="nextTrack('B')">⏭️ Próxima</button>
+<button class="btn" onclick="toggleLoop('B')">🔁 Loop</button>
+<button class="btn" onclick="toggleShuffle('B')">🔀 Shuffle</button>
+</div>
+<label>Volume</label><br>
+<input type="range" min="0" max="1" step="0.01" value="1" id="volB"><br>
+<label>Velocidade</label><br>
+<input type="range" min="0.5" max="2" step="0.1" value="1" id="speedB"><br>
+<div class="controls">
+<button class="btn" onclick="loadGenre(deckB,'Eletrônico')">🎵 Eletrônico</button>
+<button class="btn" onclick="loadGenre(deckB,'Hip-Hop')">🎵 Hip-Hop</button>
+<button class="btn" onclick="loadGenre(deckB,'Rock')">🎵 Rock</button>
+<button class="btn" onclick="loadGenre(deckB,'Chill')">🎵 Chill</button>
+<button class="btn" onclick="loadGenre(deckB,'Pagode')">🎵 Pagode</button>
+<button class="btn" onclick="loadGenre(deckB,'Sertanejo')">🎵 Sertanejo</button>
+</div>
+</div>
+
+</div>
+
+<div class="crossfader">
+<h2>Crossfader</h2>
+<input type="range" min="0" max="1" step="0.01" value="0.5" id="crossfader">
+</div>
+
+<script>
+let ctx;
+
+// Função start para desbloquear AudioContext
+document.getElementById("startBtn").addEventListener("click",()=>{
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    document.getElementById("startBtn").style.display="none";
+    document.getElementById("djConsole").style.display="flex";
+    setupAllDecks();
+});
+
+// ---------------- Deck Setup ----------------
+let deckA, deckB;
+function setupAllDecks(){
+    deckA = setupDeck("A");
+    deckB = setupDeck("B");
+
+    enableJogWheel(deckA,"jogA");
+    enableJogWheel(deckB,"jogB");
+
+    draw(deckA,"visualA");
+    draw(deckB,"visualB");
+
+    // Eventos de volume e velocidade
+    document.getElementById("volA").addEventListener("input",e=>deckA.gainNode.gain.value=e.target.value);
+    document.getElementById("volB").addEventListener("input",e=>deckB.gainNode.gain.value=e.target.value);
+    document.getElementById("speedA").addEventListener("input",e=>deckA.audio.playbackRate=e.target.value);
+    document.getElementById("speedB").addEventListener("input",e=>deckB.audio.playbackRate=e.target.value);
+    document.getElementById("crossfader").addEventListener("input",e=>{ const val=e.target.value; deckA.gainNode.gain.value=1-val; deckB.gainNode.gain.value=val; });
+}
+
+// Função de setup deck
+function setupDeck(id){
+    const audio=document.getElementById("track"+id);
+    const source=ctx.createMediaElementSource(audio);
+    const gainNode=ctx.createGain();
+    const delay=ctx.createDelay(5.0);
+    const feedback=ctx.createGain();
+    const filter=ctx.createBiquadFilter();
+    const analyser=ctx.createAnalyser();
+    delay.delayTime.value=0.25; feedback.gain.value=0.3;
+    filter.type="lowpass"; filter.frequency.value=10000;
+    analyser.fftSize=256; const bufferLength=analyser.frequencyBinCount;
+    const dataArray=new Uint8Array(bufferLength);
+    source.connect(gainNode).connect(analyser).connect(ctx.destination);
+    return {audio,source,gainNode,delay,feedback,filter,analyser,dataArray,echoOn:false,filterOn:false,playlist:[],current:0,loop:false,shuffle:false};
+}
+
+// ---------------- Jog Wheels ----------------
+function enableJogWheel(deck,jogId){
+  const jog=document.getElementById(jogId);
+  let isDragging=false,lastY=0;
+  jog.addEventListener("mousedown",e=>{isDragging=true; lastY=e.clientY});
+  jog.addEventListener("mouseup",()=>isDragging=false);
+  jog.addEventListener("mouseleave",()=>isDragging=false);
+  jog.addEventListener("mousemove",e=>{ if(isDragging){deck.audio.currentTime+=(e.clientY-lastY)*0.01; lastY=e.clientY;}});
+  jog.addEventListener("touchstart",e=>{isDragging=true; lastY=e.touches[0].clientY;});
+  jog.addEventListener("touchend",()=>isDragging=false);
+  jog.addEventListener("touchmove",e=>{ if(isDragging){deck.audio.currentTime+=(e.touches[0].clientY-lastY)*0.01; lastY=e.touches[0].clientY;}});
+}
+
+// ---------------- Visual ----------------
+function draw(deck,canvasId){
+  const canvas=document.getElementById(canvasId);
+  const ctxCanvas=canvas.getContext("2d");
+  const analyser=deck.analyser;
+  const dataArray=deck.dataArray;
+  const WIDTH=canvas.width, HEIGHT=canvas.height;
+  function render(){
+    requestAnimationFrame(render);
+    analyser.getByteFrequencyData(dataArray);
+    ctxCanvas.fillStyle="black"; ctxCanvas.fillRect(0,0,WIDTH,HEIGHT);
+    const barWidth=(WIDTH/dataArray.length)*2.5; let x=0;
+    for(let i=0;i<dataArray.length;i++){
+      const barHeight=dataArray[i];
+      ctxCanvas.fillStyle=`rgb(${barHeight+50},100,200)`;
+      ctxCanvas.fillRect(x,HEIGHT-barHeight/2,barWidth,barHeight/2);
+      x+=barWidth+1;
+    }
+  }
+  render();
+}
+
+// ---------------- Echo / Filter ----------------
+function toggleEcho(deck){ let d=deck==="A"?deckA:deckB; d.echoOn=!d.echoOn; d.source.disconnect(); if(d.echoOn){d.source.connect(d.delay); d.delay.connect(d.feedback); d.feedback.connect(d.delay); d.delay.connect(d.gainNode).connect(d.analyser).connect(ctx.destination);}else{d.source.connect(d.gainNode).connect(d.analyser).connect(ctx.destination);} }
+function toggleFilter(deck){ let d=deck==="A"?deckA:deckB; d.filterOn=!d.filterOn; d.source.disconnect(); if(d.filterOn){d.source.connect(d.filter).connect(d.gainNode).connect(d.analyser).connect(ctx.destination);}else{d.source.connect(d.gainNode).connect(d.analyser).connect(ctx.destination);} }
+
+// ---------------- Playlist ----------------
+const freeTracks = {
+"Eletrônico":["https://cdn.pixabay.com/download/audio/2022/03/15/audio_01c9b7c1e3.mp3?filename=electro_beat.mp3","https://cdn.pixabay.com/download/audio/2021/08/04/audio_9d9ef5d78b.mp3?filename=dance_energy.mp3"],
+"Hip-Hop":["https://cdn.pixabay.com/download/audio/2021/07/28/audio_abcdef1234.mp3?filename=hiphop_groove.mp3","https://cdn.pixabay.com/download/audio/2021/07/28/audio_abcdef1235.mp3?filename=hiphop_chill.mp3"],
+"Rock":["https://cdn.pixabay.com/download/audio/2022/02/10/audio_1234567890.mp3?filename=rock_vibes.mp3"],
+"Chill":["https://cdn.pixabay.com/download/audio/2021/09/10/audio_0987654321.mp3?filename=chill_sunset.mp3"],
+"Pagode":["https://cdn.pixabay.com/download/audio/2022/01/15/audio_56789abcd.mp3?filename=pagode_alegre.mp3"],
+"Sertanejo":["https://cdn.pixabay.com/download/audio/2021/12/20/audio_abcdef5678.mp3?filename=sertanejo_raiz.mp3"]
+};
+
+function updatePlaylistUI(deck,playlistEl){
+  playlistEl.innerHTML="";
+  deck.playlist.forEach((track,i)=>{
+    const li=document.createElement("li");
+    li.textContent=track.name;
+    const span=document.createElement("span");
+    span.className="genre-label";
+    span.textContent=track.genre;
+    li.appendChild(span);
+    li.onclick=()=>{ playTrack(deck,i); deck.audio.play(); }
+    playlistEl.appendChild(li);
+  });
+}
+
+function loadGenre(deck, genre){
+  const urls = freeTracks[genre];
+  if(!urls){ alert("Gênero não encontrado."); return; }
+  const playlistEl = deck===deckA?document.getElementById("playlistA"):document.getElementById("playlistB");
+  urls.forEach(url=>{
+    fetch(url).then(res=>res.blob()).then(blob=>{
+      const file = new File([blob], url.split("/").pop(), { type:"audio/mp3" });
+      deck.playlist.push({file,name:url.split("/").pop(),genre:genre});
+      updatePlaylistUI(deck,playlistEl);
+    });
+  });
+  setTimeout(()=>{ if(deck.playlist.length>0){ playTrack(deck,0); deck.audio.play(); } }, 1000);
+}
+
+// ---------------- Próxima / Anterior ----------------
+function nextTrack(deckId){ let deck=deckId==="A"?deckA:deckB; playTrack(deck,deck.current+1); deck.audio.play(); }
+function prevTrack(deckId){ let deck=deckId==="A"?deckA:deckB; playTrack(deck,deck.current-1); deck.audio.play(); }
+function toggleLoop(deckId){ const deck=deckId==="A"?deckA:deckB; deck.loop=!deck.loop; alert(`Loop ${deck.loop?"ativado":"desativado"} no Deck ${deckId}`);}
+function toggleShuffle(deckId){ const deck=deckId==="A"?deckA:deckB; deck.shuffle=!deck.shuffle; alert(`Shuffle ${deck.shuffle?"ativado":"desativado"} no Deck ${deckId}`);}
+let syncEnabled=false;
+function toggleSync(){ syncEnabled=!syncEnabled; alert(`Sync ${syncEnabled?"ativado":"desativado"}`);}
+setInterval(()=>{ if(syncEnabled){ deckB.audio.playbackRate=deckA.audio.playbackRate; deckB.audio.currentTime=deckA.audio.currentTime;} },50);
+</script>
+</body>
+</html>
